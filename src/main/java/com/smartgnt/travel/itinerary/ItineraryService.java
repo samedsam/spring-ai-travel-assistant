@@ -17,7 +17,7 @@ public class ItineraryService {
     }
 
     public Itinerary ask(TravelRequest request) {
-        ChatClient chat = request.model().equals("openai") ? openAiApi : grokApi;
+        ChatClient chat = "openai".equals(request.model()) ? openAiApi : grokApi;
         return chat.prompt().user(u -> u.text("""
                                 You are a travel expert. Generate a detailed day-by-day itinerary for a trip to {destination}\s
                                 for {days} days with a total budget of {budget} euros.
