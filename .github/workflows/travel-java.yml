@@ -1,0 +1,41 @@
+name: Travel API checks
+
+on:
+  push:
+    branches: [test/travel-java-21-25]
+
+permissions:
+  contents: read
+
+jobs:
+  travel:
+    name: JDK ${{ matrix.jdk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        jdk: [21, 25]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdk }}
+      - name: Show Maven and the default compiler release
+        run: |
+          sh mvnw --version
+          sh mvnw -B -ntp help:evaluate -Dexpression=maven.compiler.release
+      - name: Verify the project (override the target on JDK 21 only)
+        env:
+          OPENAI_API_KEY: local-test-only
+          GROQ_API_KEY: local-test-only
+          JDK_VERSION: ${{ matrix.jdk }}
+        run: |
+          if [ "$JDK_VERSION" = "21" ]; then
+            sh mvnw -B -ntp -Djava.version=21 clean verify
+          else
+            sh mvnw -B -ntp clean verify
+          fi
