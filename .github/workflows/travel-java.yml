@@ -28,14 +28,5 @@ jobs:
         run: |
           sh mvnw --version
           sh mvnw -B -ntp help:evaluate -Dexpression=maven.compiler.release
-      - name: Verify the project (override the target on JDK 21 only)
-        env:
-          OPENAI_API_KEY: local-test-only
-          GROQ_API_KEY: local-test-only
-          JDK_VERSION: ${{ matrix.jdk }}
-        run: |
-          if [ "$JDK_VERSION" = "21" ]; then
-            sh mvnw -B -ntp -Djava.version=21 clean verify
-          else
-            sh mvnw -B -ntp clean verify
-          fi
+      - name: Verify the five routes with local provider stubs
+        run: sh mvnw -B -ntp clean verify
