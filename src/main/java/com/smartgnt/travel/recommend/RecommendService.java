@@ -16,7 +16,7 @@ public class RecommendService {
     }
 
     public String ask(TravelRequest request) {
-        ChatClient chat = request.model().equals("openai") ? openAiChatClient : groqChatClient;
+        ChatClient chat = "openai".equals(request.model()) ? openAiChatClient : groqChatClient;
         return chat.prompt().user(u -> u.text("""
                         Recommend things to do in {destination} for {days} days 
                         with a budget of {budget} euros.
